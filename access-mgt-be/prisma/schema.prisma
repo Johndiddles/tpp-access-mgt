@@ -1,0 +1,72 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id                String    @id @default(uuid())
+  email             String    @unique
+  role              Role      @default(CUSTOMER)
+  managedLocationId String? // location id that the user manages
+  managedProductId  String? // product id that the user manages
+  locationId        String? // location id that the user is assigned to
+  createdAt         DateTime  @default(now())
+  orders            Order[]
+  location          Location? @relation("CustomerLocation", fields: [locationId], references: [id]) // Customer can have one location
+  managedLocation   Location? @relation("LocationManager", fields: [managedLocationId], references: [id]) // Manager can have one location
+  managedProduct    Product?  @relation("ProductManager", fields: [managedProductId], references: [id]) // Manager can have one product
+  password          String
+}
+
+model Location {
+  id       String  @id @default(uuid())
+  name     String  @unique
+  orders   Order[]
+  users    User[]  @relation("CustomerLocation")
+  managers User[]  @relation("LocationManager")
+}
+
+model Product {
+  id         String      @id @default(uuid())
+  name       String
+  category   String
+  orderItems OrderItem[]
+  managers   User[]      @relation("ProductManager")
+}
+
+model Order {
+  id         String      @id @default(uuid())
+  customerId String
+  locationId String
+  status     String      @default("PENDING")
+  createdAt  DateTime    @default(now())
+  customer   User        @relation(fields: [customerId], references: [id])
+  location   Location    @relation(fields: [locationId], references: [id])
+  items      OrderItem[]
+}
+
+model OrderItem {
+  id        String  @id @default(uuid())
+  orderId   String
+  productId String
+  quantity  Int
+  order     Order   @relation(fields: [orderId], references: [id])
+  product   Product @relation(fields: [productId], references: [id])
+}
+
+model Permission {
+  id String @id @default(uuid())
+  name Role
+  permissions String[]
+}
+
+enum Role {
+  ADMIN
+  LOCATION_MANAGER
+  PRODUCT_MANAGER
+  CUSTOMER
+}
