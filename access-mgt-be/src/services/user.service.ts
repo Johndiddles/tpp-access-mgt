@@ -35,7 +35,7 @@ export async function _getUsers(user: AuthUser, query?: Record<string, string>) 
   };
 
   if (user.role === Role.LOCATION_MANAGER) {
-    qry['managedLocationId'] = user.managedLocationId;
+    qry['locationId'] = user.managedLocationId;
   }
 
   const users = await prisma.user.findMany({

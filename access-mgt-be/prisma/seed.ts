@@ -14,6 +14,7 @@ async function main() {
   // 2. Create Locations
   const uk = await prisma.location.create({ data: { name: 'United Kingdom' } });
   const usa = await prisma.location.create({ data: { name: 'United States' } });
+  const nga = await prisma.location.create({ data: { name: 'Nigeria' } });
 
   // 3. Create Products
   const laptop = await prisma.product.create({ data: { name: 'MacBook Pro', category: 'Electronics' } });
@@ -56,6 +57,38 @@ async function main() {
   });
 
   // 7. Create a Basic Customer with an Order
+  await prisma.user.create({
+    data: {
+      email: 'customer1@gmail.com',
+      role: Role.CUSTOMER,
+      locationId: uk.id,
+      password,
+    },
+  });
+  await prisma.user.create({
+    data: {
+      email: 'customer2@gmail.com',
+      role: Role.CUSTOMER,
+      locationId: usa.id,
+      password,
+    },
+  });
+  await prisma.user.create({
+    data: {
+      email: 'customer3@gmail.com',
+      role: Role.CUSTOMER,
+      locationId: usa.id,
+      password,
+    },
+  });
+  await prisma.user.create({
+    data: {
+      email: 'customer4@gmail.com',
+      role: Role.CUSTOMER,
+      locationId: nga.id,
+      password,
+    },
+  });
   const customer = await prisma.user.create({
     data: {
       email: 'customer@gmail.com',
