@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import { _createUser, _getUserByEmail, _getUsers, _loginUser } from "../services/user.service";
 import { CreateUserDto } from "../dtos/user.dto";
+import { AuthUser } from "../types/user";
 
 export async function createUser(req: Request, res: Response) {
   const userDetails = req.body as CreateUserDto['body'];
@@ -25,8 +26,7 @@ export async function loginUser(req: Request, res: Response) {
 }
 
 export async function getUsers(req: Request, res: Response) {
-  const user = req.user!;
-  const query = req.query as Record<string, string>;
-  const users = await _getUsers(user, query);
+  const user = req.user as AuthUser;
+  const users = await _getUsers(user);
   res.status(200).json(users);
 }

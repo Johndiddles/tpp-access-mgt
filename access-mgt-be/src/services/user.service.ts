@@ -68,7 +68,7 @@ export async function _loginUser(email: string, password: string) {
   return { token, user: userWithoutPassword };
 }
 
-export async function _getUsers(user: AuthUser, query?: Record<string, string>) {
+export async function _getUsers(user: AuthUser) {
   const qry = {
     role: Role.CUSTOMER,
   };

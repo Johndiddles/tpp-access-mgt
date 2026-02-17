@@ -1,6 +1,6 @@
 import jwt from 'jsonwebtoken';
 import { prisma } from '../lib/prisma';
-import { User } from '../../generated/prisma/client';
+import { AuthUser } from '../types/user';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'a_very_strong_secret_key_only_john_knows';
 const EXPIRES_IN = '1h';
@@ -17,7 +17,7 @@ export const signToken = (payload: TokenPayload): string => {
   });
 };
 
-export const verifyToken = async (token: string): Promise<Omit<User, 'password' | 'createdAt' | 'locationId'>> => {
+export const verifyToken = async (token: string): Promise<AuthUser> => {
   try {
   const decodedToken = jwt.verify(token, JWT_SECRET) as TokenPayload;
 
@@ -32,6 +32,7 @@ export const verifyToken = async (token: string): Promise<Omit<User, 'password' 
       role: true,
       managedLocationId: true,
       managedProductId: true,
+      locationId: true,
     },
   });
   if (!user) {

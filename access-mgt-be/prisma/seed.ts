@@ -46,6 +46,15 @@ async function main() {
     },
   });
 
+  await prisma.user.create({
+    data: {
+      email: 'usa_manager@ecommerce.com',
+      role: Role.LOCATION_MANAGER,
+      managedLocationId: usa.id,
+      password,
+    },
+  });
+
   // 6. Create Product Manager (Scoped to Electronics)
   await prisma.user.create({
     data: {
