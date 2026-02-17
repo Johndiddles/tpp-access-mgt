@@ -17,13 +17,21 @@ export async function _getUserById(id: string) {
   });
   return user;
 }
-export async function _createUser(userDetails: CreateUserDto['body']) {
+export async function _createUser(userDetails: CreateUserDto["body"]) {
   const hashedPassword = await hashPassword(userDetails.password);
 
   if (userDetails.role !== Role.ADMIN) {
-    if (userDetails.role === Role.LOCATION_MANAGER || userDetails.role === Role.CUSTOMER) {
+    if (
+      userDetails.role === Role.LOCATION_MANAGER ||
+      userDetails.role === Role.CUSTOMER
+    ) {
       const locationExists = await prisma.location.findUnique({
-        where: { id: userDetails.role === Role.LOCATION_MANAGER ? userDetails.managedLocationId : userDetails.locationId },
+        where: {
+          id:
+            userDetails.role === Role.LOCATION_MANAGER
+              ? userDetails.managedLocationId
+              : userDetails.locationId,
+        },
       });
       if (!locationExists) {
         throw new Error("Location not found");
@@ -41,20 +49,29 @@ export async function _createUser(userDetails: CreateUserDto['body']) {
 
   try {
     const user = await prisma.user.create({
-      data: { 
-        email: userDetails.email, 
-        password: hashedPassword, 
-        role: userDetails.role, 
-        managedLocationId: userDetails.role === Role.LOCATION_MANAGER ? userDetails.managedLocationId : undefined, 
-        managedProductId: userDetails.role === Role.PRODUCT_MANAGER ? userDetails.managedProductId : undefined, 
-        locationId: userDetails.role === Role.CUSTOMER ? userDetails.locationId : undefined, 
+      data: {
+        email: userDetails.email,
+        password: hashedPassword,
+        role: userDetails.role,
+        managedLocationId:
+          userDetails.role === Role.LOCATION_MANAGER
+            ? userDetails.managedLocationId
+            : undefined,
+        managedProductId:
+          userDetails.role === Role.PRODUCT_MANAGER
+            ? userDetails.managedProductId
+            : undefined,
+        locationId:
+          userDetails.role === Role.CUSTOMER
+            ? userDetails.locationId
+            : undefined,
       },
     });
     const { password: _, ...userWithoutPassword } = user;
     return userWithoutPassword;
   } catch (error) {
     throw new Error("Failed to create user");
-  } 
+  }
 }
 
 export async function _loginUser(email: string, password: string) {
@@ -80,7 +97,7 @@ export async function _getUsers(user: AuthUser) {
   };
 
   if (user.role === Role.LOCATION_MANAGER) {
-    qry['locationId'] = user.managedLocationId;
+    qry["locationId"] = user.managedLocationId;
   }
 
   const users = await prisma.user.findMany({
@@ -91,6 +108,11 @@ export async function _getUsers(user: AuthUser) {
       role: true,
       locationId: true,
       createdAt: true,
+      location: {
+        select: {
+          name: true,
+        },
+      },
     },
   });
   return users;

@@ -1,11 +1,13 @@
 import express, { Application, Request, Response } from "express";
 import dotenv from "dotenv";
 import { AppRouter } from "./routes";
+import cors from "cors";
 dotenv.config();
 
 const app: Application = express();
 const PORT: number = process.env.PORT ? parseInt(process.env.PORT) : 3000;
 
+app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
