@@ -1,15 +1,54 @@
 import { Role, User } from "../../generated/prisma/client";
+import { CreateUserDto } from "../dtos/user.dto";
 import { prisma } from "../lib/prisma";
 import { AuthUser } from "../types/user";
 import { signToken } from "../util/jwtUtil";
 import { hashPassword, verifyPassword } from "../util/password";
 
-export async function _createUser(email: string, password: string) {
-  const hashedPassword = await hashPassword(password);
-  const user = await prisma.user.create({
-    data: { email, password: hashedPassword },
+export async function _getUserByEmail(email: string) {
+  const user = await prisma.user.findUnique({
+    where: { email },
   });
   return user;
+}
+export async function _createUser(userDetails: CreateUserDto['body']) {
+  const hashedPassword = await hashPassword(userDetails.password);
+
+  if (userDetails.role !== Role.ADMIN) {
+    if (userDetails.role === Role.LOCATION_MANAGER || userDetails.role === Role.CUSTOMER) {
+      const locationExists = await prisma.location.findUnique({
+        where: { id: userDetails.role === Role.LOCATION_MANAGER ? userDetails.managedLocationId : userDetails.locationId },
+      });
+      if (!locationExists) {
+        throw new Error("Location not found");
+      }
+    }
+    if (userDetails.role === Role.PRODUCT_MANAGER) {
+      const productExists = await prisma.product.findUnique({
+        where: { id: userDetails.managedProductId },
+      });
+      if (!productExists) {
+        throw new Error("Product not found");
+      }
+    }
+  }
+
+  try {
+    const user = await prisma.user.create({
+      data: { 
+        email: userDetails.email, 
+        password: hashedPassword, 
+        role: userDetails.role, 
+        managedLocationId: userDetails.role === Role.LOCATION_MANAGER ? userDetails.managedLocationId : undefined, 
+        managedProductId: userDetails.role === Role.PRODUCT_MANAGER ? userDetails.managedProductId : undefined, 
+        locationId: userDetails.role === Role.CUSTOMER ? userDetails.locationId : undefined, 
+      },
+    });
+    const { password: _, ...userWithoutPassword } = user;
+    return userWithoutPassword;
+  } catch (error) {
+    throw new Error("Failed to create user");
+  } 
 }
 
 export async function _loginUser(email: string, password: string) {

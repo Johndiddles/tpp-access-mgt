@@ -1,12 +1,16 @@
 import { Request, Response } from "express";
-import { prisma } from "../lib/prisma";
-import { hashPassword, verifyPassword } from "../util/password";
-import { _createUser, _getUsers, _loginUser } from "../services/user.service";
+import { _createUser, _getUserByEmail, _getUsers, _loginUser } from "../services/user.service";
+import { CreateUserDto } from "../dtos/user.dto";
 
 export async function createUser(req: Request, res: Response) {
-  const { email, password } = req.body;
+  const userDetails = req.body as CreateUserDto['body'];
 
-  const user = await _createUser(email, password);
+  const existingUser = await _getUserByEmail(userDetails.email);
+  if (existingUser) {
+    return res.status(400).json({ message: "User already exists" });
+  }
+
+  const user = await _createUser(userDetails);
   res.status(201).json(user);
 }
 
