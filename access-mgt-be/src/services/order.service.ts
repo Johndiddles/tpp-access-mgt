@@ -97,6 +97,7 @@ export async function _updateOrder(
     where: { id: orderId },
     data: {
       items: {
+        deleteMany: {},
         create: orderDetails.items.map((item) => ({
           productId: item.productId,
           quantity: item.quantity,
