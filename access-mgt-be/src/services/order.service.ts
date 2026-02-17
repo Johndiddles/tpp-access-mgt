@@ -1,5 +1,5 @@
 import { Prisma, Role } from "../../generated/prisma/client";
-import { CreateOrderDto } from "../dtos/order.dto";
+import { CreateOrderDto, UpdateOrderDto } from "../dtos/order.dto";
 import { prisma } from "../lib/prisma";
 import { AuthUser } from "../types/user";
 
@@ -36,6 +36,16 @@ export async function _getOrders(user: AuthUser) {
     return orders;
 }
 
+export async function _getOrderById(id: string) {
+    const order = await prisma.order.findUnique({
+        where: { id },
+        include: {
+            items: true,
+        },
+    });
+    return order;
+}
+
 export async function _createOrder(user: AuthUser, orderDetails: CreateOrderDto['body']) {
     const order = await prisma.order.create({
         data: {
@@ -48,6 +58,29 @@ export async function _createOrder(user: AuthUser, orderDetails: CreateOrderDto[
                 })),
             },
         },
+    });
+    return order;
+}
+
+export async function _updateOrder(orderId: string, orderDetails: UpdateOrderDto['body']) {
+    const order = await prisma.order.update({
+        where: { id: orderId },
+        data: {
+            items: {
+                create: orderDetails.items.map(item => ({
+                    productId: item.productId,
+                    quantity: item.quantity,
+                })),
+            },
+            status: orderDetails.status,
+        },
+    });
+    return order;
+}
+
+export async function _deleteOrder(orderId: string) {
+    const order = await prisma.order.delete({
+        where: { id: orderId },
     });
     return order;
 }

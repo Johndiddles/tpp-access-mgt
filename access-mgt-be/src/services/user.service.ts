@@ -11,6 +11,12 @@ export async function _getUserByEmail(email: string) {
   });
   return user;
 }
+export async function _getUserById(id: string) {
+  const user = await prisma.user.findUnique({
+    where: { id },
+  });
+  return user;
+}
 export async function _createUser(userDetails: CreateUserDto['body']) {
   const hashedPassword = await hashPassword(userDetails.password);
 

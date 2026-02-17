@@ -1,6 +1,5 @@
 import { NextFunction, Request, Response } from "express";
 import { Role } from "../../generated/prisma/enums";
-import { AuthUser } from "../types/user";
 
 export const authorize = (role: Role[]) => (req: Request, res: Response, next: NextFunction) => {
   const user = req.user;
