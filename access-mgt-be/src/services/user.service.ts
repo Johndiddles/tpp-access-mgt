@@ -1,4 +1,4 @@
-import { Role, User } from "../../generated/prisma/client";
+import { Prisma, Role, User } from "../../generated/prisma/client";
 import { CreateUserDto } from "../dtos/user.dto";
 import { prisma } from "../lib/prisma";
 import { AuthUser } from "../types/user";
@@ -92,12 +92,12 @@ export async function _loginUser(email: string, password: string) {
 }
 
 export async function _getUsers(user: AuthUser) {
-  const qry = {
+  const qry: Prisma.UserWhereInput = {
     role: Role.CUSTOMER,
   };
 
   if (user.role === Role.LOCATION_MANAGER) {
-    qry["locationId"] = user.managedLocationId;
+    qry.locationId = user.managedLocationId!;
   }
 
   const users = await prisma.user.findMany({

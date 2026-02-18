@@ -4,7 +4,13 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "schema:generate": "prisma generate",
+    "schema:migrate": "prisma migrate dev",
+    "db:push": "prisma db push",
+    "db:seed": "prisma db seed",
     "dev": "tsx watch src/index.ts",
+    "deploy:run": "npm run schema:generate && npm run schema:migrate && npm run db:seed && npm run dev",
+    "deploy:run-dev": "pnpm run schema:generate && pnpm run schema:migrate && pnpm run db:seed && pnpm run dev",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],

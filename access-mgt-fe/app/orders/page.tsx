@@ -296,7 +296,7 @@ export default function OrdersPage() {
 
       <div className="bg-white shadow overflow-hidden sm:rounded-md">
         <ul role="list" className="divide-y divide-gray-200">
-          {orders.map((order) => (
+          {orders?.map((order) => (
             <li key={order.id} className="px-4 py-4 sm:px-6">
               <div className="flex items-center justify-between">
                 <p className="text-sm font-medium text-indigo-600 truncate">
@@ -428,7 +428,7 @@ export default function OrdersPage() {
               </div>
             </li>
           ))}
-          {orders.length === 0 && (
+          {orders?.length === 0 && (
             <li className="px-4 py-4 sm:px-6 text-gray-500">
               No orders found.
             </li>
