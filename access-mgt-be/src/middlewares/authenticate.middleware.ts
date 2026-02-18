@@ -14,6 +14,12 @@ export async function authenticate(req: Request, res: Response, next: NextFuncti
   req.user = decoded;
     return next();
   } catch (error) {
+    if(error instanceof Error && error.message === "TokenExpiredError: jwt expired") {
+      return res.status(299).json({
+        redirectUrl: `${process.env.CLIENT_BASE_URL}/logout`,
+        message: "Session expired, redirecting to logout page",
+      });
+    }
     return res.status(401).json({ message: 'Unauthorized' });
   }
 };

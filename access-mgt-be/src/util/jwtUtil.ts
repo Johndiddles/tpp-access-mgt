@@ -40,6 +40,6 @@ export const verifyToken = async (token: string): Promise<AuthUser> => {
   }
   return user;
 } catch (error) {
-    throw new Error('Invalid token');
+    throw new Error(error as string);
   }
 };

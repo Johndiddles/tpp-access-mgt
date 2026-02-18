@@ -12,4 +12,12 @@ api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
   return config;
 });
 
+api.interceptors.response.use((response) => {
+  console.log("API RESPONSE", response);
+  if (response.status === 299) {
+    window.location.href = response.data.redirectUrl;
+  }
+  return response;
+});
+
 export default api;
