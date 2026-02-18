@@ -92,9 +92,10 @@ export async function _loginUser(email: string, password: string) {
 }
 
 export async function _getUsers(user: AuthUser) {
-  const qry: Prisma.UserWhereInput = {
-    role: Role.CUSTOMER,
-  };
+  const qry: Prisma.UserWhereInput = {};
+  if(user.role !== Role.ADMIN) {
+    qry.role = Role.CUSTOMER
+  }
 
   if (user.role === Role.LOCATION_MANAGER) {
     qry.locationId = user.managedLocationId!;
